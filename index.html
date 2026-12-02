@@ -36,6 +36,9 @@ th{background:var(--hd)}td:first-child{text-align:left}
 .low{color:var(--er);font-weight:600}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 </head>
 <body>
 <main>
@@ -44,7 +47,7 @@ th{background:var(--hd)}td:first-child{text-align:left}
 
 <div class="tabs">
 <button id="tP">Representantes</button>
-<button id="tD" class="sec hide">Docente</button>
+<button id="tD" class="sec">Docente</button>
 </div>
 
 <section id="vP">
@@ -59,6 +62,15 @@ th{background:var(--hd)}td:first-child{text-align:left}
 </section>
 
 <section id="vD" class="hide">
+<div class="card" id="lg">
+<h2>Acceso docente</h2>
+<label for="em">Correo</label><input id="em" type="email" autocomplete="username">
+<label for="pw">Contraseña</label><input id="pw" type="password" autocomplete="current-password">
+<div class="row"><button id="bG">Ingresar</button></div>
+<div class="msg" id="mG"></div>
+</div>
+<div id="tools" class="hide">
+<div class="row" style="margin:0 0 12px"><button class="sec" id="bO">Cerrar sesión</button></div>
 <div class="card">
 <h2>Importar acta desde Excel</h2>
 <p class="sub">Sube el acta de una asignatura: se leen cédula, nombre y TOTAL TRIMESTRE y se cargan como Trimestre II. Si el estudiante ya existe, solo se actualiza esa materia y se conservan las demás.</p>
@@ -93,13 +105,22 @@ th{background:var(--hd)}td:first-child{text-align:left}
 <div class="row"><button id="bS">Guardar boletín</button><button class="dng" id="bX">Eliminar</button></div>
 <div class="msg" id="mD"></div>
 </div>
+</div>
 </section>
 </main>
 
 <script>
 const MATS=["MATEMÁTICA","CIENCIAS NATURALES","ESTUDIOS SOCIALES","LENGUA Y LITERATURA","EDUCACIÓN CULTURAL Y ARTÍSTICA","INGLÉS","EDUCACIÓN FÍSICA"];
 const $=id=>document.getElementById(id);
-let db=null,canEdit=false,fails=0,lockUntil=0;
+/* === CONFIGURACIÓN: pega aquí los datos de tu proyecto Firebase === */
+const FIREBASE_CONFIG={
+  apiKey:"PEGA_AQUI",
+  authDomain:"PEGA_AQUI",
+  projectId:"PEGA_AQUI",
+  appId:"PEGA_AQUI"
+};
+/* ================================================================== */
+let db=null,fails=0,lockUntil=0;
 
 /* ---- cifrado: el documento guardado es ilegible sin la cédula ---- */
 const enc=new TextEncoder(),dec=new TextDecoder();
@@ -150,7 +171,7 @@ $("bQ").onclick=async()=>{
   m.className="msg er";
   if(Date.now()<lockUntil){m.textContent="Demasiados intentos. Espera unos segundos.";return}
   if(!cedOk(c)){m.textContent="Ingresa una cédula válida de 10 dígitos.";return}
-  if(!db){m.textContent="Inicia sesión en Claude para consultar.";return}
+  if(!db){m.textContent="El sistema aún no está configurado (falta la configuración de Firebase).";return}
   $("bQ").disabled=true;m.className="msg";m.textContent="Consultando…";
   try{
     const {id}=await derive(c),snap=await colRef().doc(id).get();
@@ -275,11 +296,18 @@ $("bI").onclick=async()=>{
 function tab(d){$("vP").classList.toggle("hide",d);$("vD").classList.toggle("hide",!d);
   $("tP").classList.toggle("sec",d);$("tD").classList.toggle("sec",!d)}
 $("tP").onclick=()=>tab(false);$("tD").onclick=()=>tab(true);
-(async()=>{
-  try{db=await claude.use("db")}catch(e){}
-  try{const u=await claude.use("user");canEdit=u?!!(await u.canEdit()):false}catch(e){}
-  if(canEdit)$("tD").classList.remove("hide");
-  if(!db)$("mQ").textContent="Inicia sesión en Claude para consultar las notas.";
+(function(){
+  if(!FIREBASE_CONFIG.apiKey||FIREBASE_CONFIG.apiKey.includes("PEGA")){
+    $("mQ").textContent="El sistema aún no está configurado (falta la configuración de Firebase).";return}
+  firebase.initializeApp(FIREBASE_CONFIG);
+  db=firebase.firestore();const auth=firebase.auth();
+  auth.onAuthStateChanged(u=>{$("lg").classList.toggle("hide",!!u);$("tools").classList.toggle("hide",!u)});
+  $("bG").onclick=async()=>{
+    $("mG").className="msg";$("mG").textContent="Ingresando…";
+    try{await auth.signInWithEmailAndPassword($("em").value.trim(),$("pw").value);$("mG").textContent="";$("pw").value=""}
+    catch(e){$("mG").className="msg er";$("mG").textContent="Correo o contraseña incorrectos."}
+  };
+  $("bO").onclick=()=>auth.signOut();
 })();
 </script>
 </body>
