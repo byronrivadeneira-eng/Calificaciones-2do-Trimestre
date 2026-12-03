@@ -2,53 +2,38 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Consulta de Calificaciones</title>
 <style>
-:root{--bg:#f4f6fb;--card:#fff;--tx:#1b2333;--mu:#5d6a85;--pr:#1f4fd8;--prt:#fff;--bd:#d5dbe8;--ok:#0f7b4a;--er:#b3261e;--hd:#e8edf8;
-box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#12161f;--card:#1b2130;--tx:#e8ecf5;--mu:#9aa6c0;--pr:#6e93ff;--prt:#0c1020;--bd:#2f384d;--ok:#4cc38a;--er:#ff8a80;--hd:#252d42}}
-:root[data-theme="dark"]{color-scheme:dark;--bg:#12161f;--card:#1b2130;--tx:#e8ecf5;--mu:#9aa6c0;--pr:#6e93ff;--prt:#0c1020;--bd:#2f384d;--ok:#4cc38a;--er:#ff8a80;--hd:#252d42}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
+:root{--bg:#f4f6fb;--card:#fff;--tx:#1b2333;--mu:#5d6a85;--pr:#1f4fd8;--prt:#fff;--bd:#d5dbe8;--ok:#0f7b4a;--er:#b3261e;--hd:#e8edf8}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#12161f;--card:#1b2130;--tx:#e8ecf5;--mu:#9aa6c0;--pr:#6e93ff;--prt:#0c1020;--bd:#2f384d;--ok:#4cc38a;--er:#ff8a80;--hd:#252d42}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-main{max-width:760px;margin:0 auto;padding:16px}
+main{max-width:820px;margin:0 auto;padding:16px}
 h1{font-size:1.3rem;margin:.2rem 0}h2{font-size:1.05rem;margin:0 0 .6rem}
 .sub{color:var(--mu);font-size:.9rem;margin:0 0 14px}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px;margin-bottom:14px}
-.tabs{display:flex;gap:8px;margin-bottom:14px}
-.tabs button{flex:1}
 label{display:block;font-size:.85rem;color:var(--mu);margin:8px 0 3px}
 input,select{width:100%;padding:10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit}
 button{padding:10px 14px;border:1px solid var(--pr);background:var(--pr);color:var(--prt);border-radius:8px;font:inherit;cursor:pointer}
 button.sec{background:transparent;color:var(--pr)}
-button.dng{background:transparent;color:var(--er);border-color:var(--er)}
 button:disabled{opacity:.5}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .msg{margin-top:10px;font-size:.9rem}.er{color:var(--er)}.ok{color:var(--ok)}
 .sc{overflow-x:auto}
-table{border-collapse:collapse;width:100%;min-width:520px;font-size:.9rem}
-th,td{border:1px solid var(--bd);padding:7px;text-align:center}
+table{border-collapse:collapse;width:100%;min-width:520px;font-size:.88rem}
+th,td{border:1px solid var(--bd);padding:6px;text-align:center}
 th{background:var(--hd)}td:first-child{text-align:left}
 .meta{font-size:.9rem;margin-bottom:10px}.meta b{display:block;font-size:1.05rem}
-.hide{display:none}
-.low{color:var(--er);font-weight:600}
+.hide{display:none}.low{color:var(--er);font-weight:600}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 </head>
 <body>
 <main>
 <h1>Consulta de Calificaciones</h1>
 <p class="sub">Unidad Educativa Luis Alfredo Gómez Gutiérrez · AMIE 09H03441</p>
-
-<div class="tabs">
-<button id="tP">Representantes</button>
-<button id="tD" class="sec">Docente</button>
-</div>
 
 <section id="vP">
 <div class="card">
@@ -62,67 +47,33 @@ th{background:var(--hd)}td:first-child{text-align:left}
 </section>
 
 <section id="vD" class="hide">
-<div class="card" id="lg">
-<h2>Acceso docente</h2>
-<label for="em">Correo</label><input id="em" type="email" autocomplete="username">
-<label for="pw">Contraseña</label><input id="pw" type="password" autocomplete="current-password">
-<div class="row"><button id="bG">Ingresar</button></div>
-<div class="msg" id="mG"></div>
-</div>
-<div id="tools" class="hide">
-<div class="row" style="margin:0 0 12px"><button class="sec" id="bO">Cerrar sesión</button></div>
 <div class="card">
-<h2>Importar acta desde Excel</h2>
-<p class="sub">Sube el acta de una asignatura: se leen cédula, nombre y TOTAL TRIMESTRE y se cargan como Trimestre II. Si el estudiante ya existe, solo se actualiza esa materia y se conservan las demás.</p>
-<label for="fx">Archivo del acta (.xlsx)</label><input id="fx" type="file" accept=".xlsx,.xls">
-<label for="sm">Asignatura</label><select id="sm"></select>
-<div class="sc" id="pv"></div>
-<div class="row"><button id="bI" class="hide">Importar al sistema</button></div>
-<div class="msg" id="mI"></div>
-</div>
-<div class="card">
-<h2>Ingreso de notas · Segundo trimestre</h2>
-<p class="sub">Los datos se guardan cifrados con la cédula del estudiante. Primero carga un estudiante existente o completa uno nuevo.</p>
-<label for="dc">Cédula del estudiante</label>
-<input id="dc" inputmode="numeric" maxlength="10" autocomplete="off">
-<div class="row"><button class="sec" id="bL">Cargar existente</button></div>
-<label for="dn">Nombre del estudiante</label><input id="dn" placeholder="APELLIDOS NOMBRES">
+<h2>Herramienta docente: generar datos.json</h2>
+<p class="sub">1) Completa los datos generales. 2) Sube todas las actas (.xlsx) a la vez. 3) Revisa el resumen. 4) Genera y descarga datos.json, y súbelo a GitHub reemplazando el anterior.</p>
 <div class="g2">
 <div><label for="dg">Grado</label><input id="dg" value="DECIMO DE EDUCACION GENERAL BASICA"></div>
-<div><label for="dp">Paralelo</label><input id="dp" value="A"></div>
+<div><label for="dp">Paralelo (si el acta no lo trae)</label><input id="dp" value="A"></div>
 <div><label for="dj">Jornada</label><input id="dj" value="VESPERTINA"></div>
 <div><label for="da">Año lectivo</label><input id="da" value="COSTA - GALAPAGOS 2026-2027"></div>
 </div>
-<h2 style="margin-top:16px">Notas del trimestre II (0 a 10)</h2>
-<div class="g2" id="gr"></div>
-<div class="g2">
-<div><label for="dl">Animación a la lectura</label><input id="dl" placeholder="A+"></div>
-<div><label for="dv">Orientación vocacional</label><input id="dv" placeholder="A+"></div>
-<div><label for="dx">Faltas justificadas</label><input id="dx" type="number" min="0"></div>
-<div><label for="dy">Faltas injustificadas</label><input id="dy" type="number" min="0"></div>
-</div>
-<label for="dt">Total asistencia</label><input id="dt" type="number" min="0">
-<div class="row"><button id="bS">Guardar boletín</button><button class="dng" id="bX">Eliminar</button></div>
+<label for="fx">Actas en Excel (puedes elegir varias)</label>
+<input id="fx" type="file" accept=".xlsx,.xls" multiple>
+<div class="sc" id="fl"></div>
+<div class="sc" id="rs"></div>
+<div class="row"><button id="bG" class="hide">Generar y descargar datos.json</button></div>
 <div class="msg" id="mD"></div>
-</div>
 </div>
 </section>
 </main>
 
 <script>
 const MATS=["MATEMÁTICA","CIENCIAS NATURALES","ESTUDIOS SOCIALES","LENGUA Y LITERATURA","EDUCACIÓN CULTURAL Y ARTÍSTICA","INGLÉS","EDUCACIÓN FÍSICA"];
+const ABR=["MAT","CCNN","EESS","LENG","ECA","ING","EF","LECT","ORIENT"];
 const $=id=>document.getElementById(id);
-/* === CONFIGURACIÓN: pega aquí los datos de tu proyecto Firebase === */
-const FIREBASE_CONFIG={
-  apiKey:"PEGA_AQUI",
-  authDomain:"PEGA_AQUI",
-  projectId:"PEGA_AQUI",
-  appId:"PEGA_AQUI"
-};
-/* ================================================================== */
-let db=null,fails=0,lockUntil=0;
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let fails=0,lockUntil=0,DATA=null;
 
-/* ---- cifrado: el documento guardado es ilegible sin la cédula ---- */
+/* ---- cifrado: cada boletín solo se abre con su cédula ---- */
 const enc=new TextEncoder(),dec=new TextDecoder();
 const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");
 const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b)));
@@ -134,49 +85,48 @@ async function derive(ced){
   const key=await crypto.subtle.deriveKey(p("boletin-key-v1"),base,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
   return {id,key};
 }
-async function seal(ced,obj){
-  const {id,key}=await derive(ced),iv=crypto.getRandomValues(new Uint8Array(12));
+async function seal(key,obj){
+  const iv=crypto.getRandomValues(new Uint8Array(12));
   const ct=await crypto.subtle.encrypt({name:"AES-GCM",iv},key,enc.encode(JSON.stringify(obj)));
-  return {id,doc:{iv:b64(iv),ct:b64(ct)}};
+  return {iv:b64(iv),ct:b64(ct)};
 }
-async function open(ced,doc){
-  const {key}=await derive(ced);
+async function open(key,doc){
   const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:unb64(doc.iv)},key,unb64(doc.ct));
   return JSON.parse(dec.decode(pt));
 }
-function cedOk(c){ // validación módulo 10 de cédula ecuatoriana
+function cedOk(c){
   if(!/^\d{10}$/.test(c))return false;
   const pr=+c.slice(0,2);if(pr<1||(pr>24&&pr!==30)||+c[2]>5)return false;
   let s=0;for(let i=0;i<9;i++){let v=+c[i]*(i%2?1:2);if(v>9)v-=9;s+=v}
   return (10-s%10)%10===+c[9];
 }
-const colRef=()=>db.collection("boletines");
 
 /* ---- vista del representante ---- */
-function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function render(d){
+function render(d,act){
   const rows=MATS.map((m,i)=>{const n=d.notas?.[i];const low=n!==""&&n!=null&&+n<7;
     return `<tr><td>${esc(m)}</td><td></td><td class="${low?"low":""}">${esc(n)}</td><td></td><td></td><td></td></tr>`}).join("");
   $("out").innerHTML=`<div class="card">
   <div class="meta"><b>${esc(d.nombre)}</b>${esc(d.grado)} · Paralelo ${esc(d.paralelo)} · ${esc(d.jornada)}<br>Año lectivo: ${esc(d.anio)}</div>
   <div class="sc"><table><thead><tr><th rowspan="2">Asignatura</th><th colspan="3">Trimestres</th><th rowspan="2">Supletorio</th><th rowspan="2">Promedio anual</th></tr><tr><th>I</th><th>II</th><th>III</th></tr></thead>
-  <tbody>${rows}<tr><td colspan="5" style="text-align:center"><b>PROMEDIO ANUAL</b></td><td></td></tr></tbody></table></div>
+  <tbody>${rows}</tbody></table></div>
   <div class="sc" style="margin-top:12px"><table><tbody>
   <tr><td>Animación a la lectura</td><td>${esc(d.lectura)}</td></tr>
-  <tr><td>Orientación vocacional profesional</td><td>${esc(d.orient)}</td></tr>
-  <tr><td>Asistencia (justificadas / injustificadas / total)</td><td>${esc(d.just)} / ${esc(d.inj)} / ${esc(d.total)}</td></tr></tbody></table></div></div>`;
+  <tr><td>Orientación vocacional profesional</td><td>${esc(d.orient)}</td></tr></tbody></table></div>
+  ${act?`<p class="sub" style="margin:10px 0 0">Última actualización: ${esc(act)}</p>`:""}</div>`;
 }
 $("bQ").onclick=async()=>{
-  const c=$("ced").value.trim(),m=$("mQ");$("out").innerHTML="";
-  m.className="msg er";
+  const c=$("ced").value.trim(),m=$("mQ");$("out").innerHTML="";m.className="msg er";
   if(Date.now()<lockUntil){m.textContent="Demasiados intentos. Espera unos segundos.";return}
   if(!cedOk(c)){m.textContent="Ingresa una cédula válida de 10 dígitos.";return}
-  if(!db){m.textContent="El sistema aún no está configurado (falta la configuración de Firebase).";return}
   $("bQ").disabled=true;m.className="msg";m.textContent="Consultando…";
   try{
-    const {id}=await derive(c),snap=await colRef().doc(id).get();
-    if(!snap.exists)throw 0;
-    render(await open(c,snap.data()));fails=0;m.textContent="";
+    if(!DATA){
+      try{const r=await fetch("datos.json?"+Date.now(),{cache:"no-store"});if(!r.ok)throw 0;DATA=await r.json()}
+      catch(e){m.className="msg er";m.textContent="No se pudieron cargar los datos. Intenta más tarde.";$("bQ").disabled=false;return}
+    }
+    const {id,key}=await derive(c),rec=DATA.r[id];
+    if(!rec)throw 0;
+    render(await open(key,rec),DATA.act);fails=0;m.textContent="";
   }catch(e){
     if(++fails>=4){lockUntil=Date.now()+30000;fails=0}
     m.className="msg er";m.textContent="No se encontró información para esa cédula.";
@@ -184,131 +134,84 @@ $("bQ").onclick=async()=>{
   $("bQ").disabled=false;
 };
 
-/* ---- vista del docente ---- */
-$("gr").innerHTML=MATS.map((m,i)=>`<div><label for="n${i}">${m}</label><input id="n${i}" type="number" min="0" max="10" step="0.01"></div>`).join("");
-const F=["dn","dg","dp","dj","da","dl","dv","dx","dy","dt"];
-function fill(d){
-  $("dn").value=d.nombre||"";$("dg").value=d.grado||"";$("dp").value=d.paralelo||"";$("dj").value=d.jornada||"";$("da").value=d.anio||"";
-  $("dl").value=d.lectura||"";$("dv").value=d.orient||"";$("dx").value=d.just??"";$("dy").value=d.inj??"";$("dt").value=d.total??"";
-  MATS.forEach((_,i)=>$("n"+i).value=d.notas?.[i]??"");
-}
-const dm=(t,ok)=>{$("mD").className="msg "+(ok?"ok":"er");$("mD").textContent=t};
-$("bL").onclick=async()=>{
-  const c=$("dc").value.trim();if(!cedOk(c))return dm("Cédula no válida.");
-  try{const {id}=await derive(c),s=await colRef().doc(id).get();
-    if(!s.exists)return dm("No existe aún: completa los datos para crearlo.");
-    fill(await open(c,s.data()));dm("Boletín cargado.",1);
-  }catch(e){dm("No se pudo cargar.")}
-};
-$("bS").onclick=async()=>{
-  const c=$("dc").value.trim();if(!cedOk(c))return dm("Cédula no válida.");
-  if(!$("dn").value.trim())return dm("Falta el nombre del estudiante.");
-  const notas=MATS.map((_,i)=>$("n"+i).value.trim());
-  if(notas.some(n=>n!==""&&(isNaN(n)||+n<0||+n>10)))return dm("Las notas deben estar entre 0 y 10.");
-  const d={nombre:$("dn").value.trim().toUpperCase(),grado:$("dg").value,paralelo:$("dp").value,jornada:$("dj").value,anio:$("da").value,
-    notas,lectura:$("dl").value,orient:$("dv").value,just:$("dx").value,inj:$("dy").value,total:$("dt").value};
-  try{const {id,doc}=await seal(c,d);await colRef().doc(id).set(doc);dm("Boletín guardado y cifrado.",1)}
-  catch(e){dm("No tienes permiso para guardar o falló la conexión.")}
-};
-$("bX").onclick=async()=>{
-  const c=$("dc").value.trim();if(!cedOk(c))return dm("Cédula no válida.");
-  if(!confirm("¿Eliminar este boletín?"))return;
-  try{const {id}=await derive(c);await colRef().doc(id).delete();fill({});dm("Boletín eliminado.",1)}catch(e){dm("No se pudo eliminar.")}
-};
-
-/* ---- importación masiva desde actas Excel ---- */
-let acta=null;
-const isQ=()=>/^[LV]$/.test($("sm").value);
-const ok=s=>cedOk(s.ced)&&(isQ()?s.txt!=="":s.num!=="");
-const im=(t,c)=>{$("mI").className="msg "+(c||"");$("mI").textContent=t};
+/* ---- herramienta docente ---- */
 const norm=s=>String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase().trim();
-$("sm").innerHTML='<option value="">Elige la asignatura…</option>'+MATS.map((m,i)=>`<option value="${i}">${m}</option>`).join("")+'<option value="L">ANIMACIÓN A LA LECTURA</option><option value="V">ORIENTACIÓN VOCACIONAL PROFESIONAL</option>';
-$("sm").onchange=()=>renderPv();
-$("fx").onchange=async e=>{
-  const f=e.target.files[0];acta=null;$("pv").innerHTML="";$("bI").classList.add("hide");im("");
-  if(!f)return;
-  if(!window.XLSX)return im("No se cargó el lector de Excel. Revisa tu conexión.","er");
-  try{
-    const wb=XLSX.read(await f.arrayBuffer(),{type:"array"});
-    const rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:true,defval:""});
-    const nx=(r,j)=>String(r.slice(j+1).find(x=>String(x).trim()!=="")??"").trim();
-    let tot=5,grado="",par="",tri="",mat=-1;
-    rows.slice(0,15).forEach(r=>r.forEach((v,j)=>{
-      const t=norm(v);if(!t)return;
-      if(t.startsWith("GRADO"))grado=nx(r,j);
-      if(t.startsWith("PARALELO"))par=nx(r,j);
-      if(t.startsWith("TOTAL TRIMESTRE"))tot=j;
-      else if(/TRIMESTRE/.test(t)&&!/EVALUACION/.test(t))tri=t;
-      MATS.forEach((m,i)=>{if(norm(m)===t)mat=i});
-      if(t.includes("ANIMACION A LA LECTURA"))mat="L";
-      if(t.includes("ORIENTACION VOCACIONAL"))mat="V";
-    }));
-    const est=[];
-    rows.forEach(r=>{
-      const ci=r.slice(0,4).findIndex(v=>/^\d{9,10}$/.test(String(v).trim()));
-      if(ci<0)return;
-      const ced=String(r[ci]).trim().padStart(10,"0");
-      const nombre=String(r.slice(ci+1).find(v=>typeof v==="string"&&v.trim()&&isNaN(v))||"").trim();
-      const n=parseFloat(r[tot]);
-      const txt=String(r[tot]??"").trim()||String(r.slice(ci+2,tot+1).filter(v=>String(v).trim()!=="").pop()??"").trim();
-      est.push({ced,nombre,num:isNaN(n)?"":String(Math.round(n*100)/100),txt:txt.toUpperCase()});
-    });
-    if(!est.length)return im("No se encontraron estudiantes con cédula en el archivo.","er");
-    acta={est,grado,par,tri};
-    if(mat!==-1)$("sm").value=mat;
-    renderPv();
-  }catch(err){im("No se pudo leer el archivo.","er")}
-};
-function renderPv(){
-    if(!acta)return;
-    const {est,grado,par,tri}=acta,q=isQ(),bad=est.filter(s=>!ok(s)).length;
-    $("pv").innerHTML=`<p class="meta"><b>${est.length} estudiantes</b>${esc(grado)} · Paralelo ${esc(par)}</p>`+
-      (tri&&!tri.startsWith("SEGUNDO")?`<p class="msg er">El acta dice «${esc(tri.trim())}», pero se cargará como Trimestre II.</p>`:"")+
-      (bad?`<p class="msg er">${bad} fila(s) con cédula o nota inválida se omitirán.</p>`:"")+
-      `<table><thead><tr><th>Cédula</th><th>Nombre</th><th>Nota</th><th></th></tr></thead><tbody>`+
-      est.map(s=>`<tr><td>${esc(s.ced)}</td><td>${esc(s.nombre)}</td><td>${esc(q?s.txt:s.num)}</td><td>${ok(s)?"✓":"⚠"}</td></tr>`).join("")+`</tbody></table>`;
-    $("bI").classList.remove("hide");
+let files=[];
+function parseActa(wb){
+  const rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:true,defval:""});
+  const nx=(r,j)=>String(r.slice(j+1).find(x=>String(x).trim()!=="")??"").trim();
+  let tot=5,par="",tri="",mat="";
+  rows.slice(0,15).forEach(r=>r.forEach((v,j)=>{
+    const t=norm(v);if(!t)return;
+    if(t.startsWith("PARALELO"))par=nx(r,j);
+    if(t.startsWith("TOTAL TRIMESTRE"))tot=j;
+    else if(/TRIMESTRE/.test(t)&&!/EVALUACION/.test(t))tri=t;
+    MATS.forEach((m,i)=>{if(norm(m)===t)mat=String(i)});
+    if(t.includes("ANIMACION A LA LECTURA"))mat="L";
+    if(t.includes("ORIENTACION VOCACIONAL"))mat="V";
+  }));
+  const est=[];
+  rows.forEach(r=>{
+    const ci=r.slice(0,4).findIndex(v=>/^\d{9,10}$/.test(String(v).trim()));
+    if(ci<0)return;
+    const ced=String(r[ci]).trim().padStart(10,"0");
+    const nombre=String(r.slice(ci+1).find(v=>typeof v==="string"&&v.trim()&&isNaN(v))||"").trim();
+    const n=parseFloat(r[tot]);
+    const txt=String(r[tot]??"").trim()||String(r.slice(ci+2,tot+1).filter(v=>String(v).trim()!=="").pop()??"").trim();
+    est.push({ced,nombre,num:isNaN(n)?"":String(Math.round(n*100)/100),txt:txt.toUpperCase()});
+  });
+  return {est,par,tri,mat};
 }
-$("bI").onclick=async()=>{
-  const i=$("sm").value;if(i===""||!acta)return im("Elige la asignatura.","er");
-  const list=acta.est.filter(ok);let nw=0,up=0,er=0;$("bI").disabled=true;
-  for(let k=0;k<list.length;k++){
-    const s=list[k];im(`Guardando ${k+1} de ${list.length}…`);
-    try{
-      const {id,key}=await derive(s.ced),ref=colRef().doc(id),snap=await ref.get();
-      let d;
-      if(snap.exists){const o=snap.data();d=JSON.parse(dec.decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:unb64(o.iv)},key,unb64(o.ct))))}
-      else d={nombre:s.nombre,paralelo:acta.par||$("dp").value,jornada:$("dj").value,notas:[],lectura:"",orient:"",just:"",inj:"",total:""};
-      d.grado=$("dg").value;d.anio=$("da").value;if(!d.paralelo)d.paralelo=$("dp").value;
-      d.notas=MATS.map((_,j)=>d.notas?.[j]??"");
-      if(i==="L")d.lectura=s.txt;else if(i==="V")d.orient=s.txt;else d.notas[+i]=s.num;
-      const iv=crypto.getRandomValues(new Uint8Array(12));
-      const ct=await crypto.subtle.encrypt({name:"AES-GCM",iv},key,enc.encode(JSON.stringify(d)));
-      await ref.set({iv:b64(iv),ct:b64(ct)});
-      snap.exists?up++:nw++;
-    }catch(e){er++}
+const OPTS='<option value="">Elige…</option>'+MATS.map((m,i)=>`<option value="${i}">${m}</option>`).join("")+'<option value="L">ANIMACIÓN A LA LECTURA</option><option value="V">ORIENTACIÓN VOCACIONAL</option>';
+$("fx").onchange=async e=>{
+  for(const f of e.target.files){
+    try{files.push({name:f.name,...parseActa(XLSX.read(await f.arrayBuffer(),{type:"array"}))})}
+    catch(err){files.push({name:f.name,est:[],par:"",tri:"",mat:"",err:1})}
   }
-  $("bI").disabled=false;
-  im(`Listo: ${nw} nuevos, ${up} actualizados${er?`, ${er} con error`:""}. Materia: ${$("sm").selectedOptions[0].text}.`,er?"er":"ok");
+  e.target.value="";draw();
+};
+function draw(){
+  $("fl").innerHTML=files.length?`<table><thead><tr><th>Archivo</th><th>Asignatura</th><th>Estudiantes</th><th></th></tr></thead><tbody>`+
+    files.map((f,i)=>`<tr><td>${esc(f.name)}${f.tri&&!f.tri.startsWith("SEGUNDO")?`<br><span class="er">Dice «${esc(f.tri)}»; se cargará como Trimestre II</span>`:""}${f.err?'<br><span class="er">No se pudo leer</span>':""}</td>
+    <td><select data-i="${i}">${OPTS.replace(`value="${f.mat}"`,`value="${f.mat}" selected`)}</select></td><td>${f.est.length}</td><td><button class="sec" data-x="${i}">Quitar</button></td></tr>`).join("")+`</tbody></table>`:"";
+  const recs=build(),list=[...recs.values()];
+  $("rs").innerHTML=list.length?`<h2 style="margin-top:14px">Resumen (${list.length} estudiantes)</h2><table><thead><tr><th>Estudiante</th>${ABR.map(a=>`<th>${a}</th>`).join("")}</tr></thead><tbody>`+
+    list.map(d=>`<tr><td>${esc(d.nombre)}</td>${d.notas.map(n=>`<td>${esc(n)||"—"}</td>`).join("")}<td>${esc(d.lectura)||"—"}</td><td>${esc(d.orient)||"—"}</td></tr>`).join("")+`</tbody></table>`:"";
+  $("bG").classList.toggle("hide",!list.length);
+}
+$("fl").onchange=e=>{if(e.target.dataset.i!==undefined){files[+e.target.dataset.i].mat=e.target.value;draw()}};
+$("fl").onclick=e=>{if(e.target.dataset.x!==undefined){files.splice(+e.target.dataset.x,1);draw()}};
+$("dg").oninput=$("dp").oninput=$("dj").oninput=$("da").oninput=()=>draw();
+function build(){
+  const recs=new Map();
+  files.forEach(f=>{if(f.mat==="")return;f.est.forEach(s=>{
+    if(!cedOk(s.ced))return;
+    const val=/^[LV]$/.test(f.mat)?s.txt:s.num;if(val==="")return;
+    let d=recs.get(s.ced);
+    if(!d){d={nombre:s.nombre,grado:$("dg").value,paralelo:f.par||$("dp").value,jornada:$("dj").value,anio:$("da").value,notas:MATS.map(()=>""),lectura:"",orient:""};recs.set(s.ced,d)}
+    if(f.mat==="L")d.lectura=val;else if(f.mat==="V")d.orient=val;else d.notas[+f.mat]=val;
+  })});
+  return recs;
+}
+$("bG").onclick=async()=>{
+  const m=$("mD");
+  if(files.some(f=>f.mat==="")){m.className="msg er";m.textContent="Elige la asignatura de cada archivo.";return}
+  const recs=build(),out={v:1,act:new Date().toISOString().slice(0,10),r:{}};let k=0;
+  $("bG").disabled=true;m.className="msg";
+  for(const [c,d] of recs){
+    m.textContent=`Cifrando ${++k} de ${recs.size}…`;
+    const {id,key}=await derive(c);out.r[id]=await seal(key,d);
+  }
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(out)],{type:"application/json"}));
+  a.download="datos.json";a.click();
+  m.className="msg ok";m.textContent=`Listo: datos.json con ${recs.size} estudiantes. Súbelo a GitHub.`;
+  $("bG").disabled=false;
 };
 
-/* ---- pestañas y capacidades ---- */
-function tab(d){$("vP").classList.toggle("hide",d);$("vD").classList.toggle("hide",!d);
-  $("tP").classList.toggle("sec",d);$("tD").classList.toggle("sec",!d)}
-$("tP").onclick=()=>tab(false);$("tD").onclick=()=>tab(true);
-(function(){
-  if(!FIREBASE_CONFIG.apiKey||FIREBASE_CONFIG.apiKey.includes("PEGA")){
-    $("mQ").textContent="El sistema aún no está configurado (falta la configuración de Firebase).";return}
-  firebase.initializeApp(FIREBASE_CONFIG);
-  db=firebase.firestore();const auth=firebase.auth();
-  auth.onAuthStateChanged(u=>{$("lg").classList.toggle("hide",!!u);$("tools").classList.toggle("hide",!u)});
-  $("bG").onclick=async()=>{
-    $("mG").className="msg";$("mG").textContent="Ingresando…";
-    try{await auth.signInWithEmailAndPassword($("em").value.trim(),$("pw").value);$("mG").textContent="";$("pw").value=""}
-    catch(e){$("mG").className="msg er";$("mG").textContent="Correo o contraseña incorrectos."}
-  };
-  $("bO").onclick=()=>auth.signOut();
-})();
+/* ---- modo docente: abre la página con #docente al final ---- */
+function route(){const d=location.hash==="#docente";$("vD").classList.toggle("hide",!d);$("vP").classList.toggle("hide",d)}
+addEventListener("hashchange",route);route();
 </script>
 </body>
 </html>
